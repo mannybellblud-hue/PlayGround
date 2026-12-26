@@ -26,15 +26,40 @@ function App(){
   // city blocks
   const palette=[0xe4cdb1,0xd3a68c,0x9ab0a8,0xb9a88e,0x718b99,0xcfc1ab];
   for(let gx=-500;gx<=500;gx+=100){for(let gz=-500;gz<=500;gz+=100){if(Math.abs(gx)<55&&Math.abs(gz)<55)continue;let seed=Math.sin(gx*12.989+gz*78.233)*43758.5453;seed=seed-Math.floor(seed);if(seed>.22){let w=38+seed*16,h=25+(seed*seed)*110,d=38+(1-seed)*16;let mat=new THREE.MeshStandardMaterial({color:palette[Math.floor(seed*palette.length)%palette.length],roughness:.72});let b=box(w,h,d,gx+(seed-.5)*8,h/2+.18,gz+(1-seed)*6,mat);buildings.push(b);if(h>65){for(let y=12;y<h-5;y+=12){for(let x=-w/2+6;x<w/2;x+=10){box(3.7,5,.3,gx+x,y,gz+d/2+0.08,new THREE.MeshStandardMaterial({color:0x8fc0d1,roughness:.18,metalness:.15,emissive:0x203744,emissiveIntensity:.15}))}}}}}}
-  // palms
-  function palm(x,z){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.7,1.1,10,7),new THREE.MeshStandardMaterial({color:0x78624a,roughness:.9}));trunk.position.set(x,5,z);trunk.castShadow=true;scene.add(trunk);for(let i=0;i<7;i++){let leaf=new THREE.Mesh(new THREE.ConeGeometry(1.2,8,5),new THREE.MeshStandardMaterial({color:0x2c7338,side:THREE.DoubleSide,roughness:.8}));leaf.position.set(x+Math.cos(i*Math.PI*2/7)*3,11,z+Math.sin(i*Math.PI*2/7)*3);leaf.rotation.z=Math.cos(i*0.9)*.7;leaf.rotation.x=Math.sin(i*1.2)*.7;leaf.castShadow=true;scene.add(leaf)}}
-  for(let i=-400;i<=400;i+=200){palm(i,-48);palm(i,52)}
-  // player
-  const player=new THREE.Group(); const body=new THREE.Mesh(new THREE.CapsuleGeometry(1.7,4.6,5,8),new THREE.MeshStandardMaterial({color:0x18a3b8,roughness:.55}));body.position.y=4.1;body.castShadow=true;player.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(1.45,16,12),new THREE.MeshStandardMaterial({color:0xb97855,roughness:.7}));head.position.y=8.2;head.castShadow=true;player.add(head);player.position.set(0,0,20);scene.add(player);
+  // detailed palms
+  function palm(x,z){
+   const trunkMat=new THREE.MeshStandardMaterial({color:0x72543a,roughness:.82});
+   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.55,1.15,11,9),trunkMat);trunk.position.set(x,5.5,z);trunk.castShadow=true;trunk.receiveShadow=true;scene.add(trunk);
+   for(let i=0;i<9;i++){
+    const a=i*Math.PI*2/9;
+    const leaf=new THREE.Mesh(new THREE.CapsuleGeometry(.42,5.4,3,7),new THREE.MeshStandardMaterial({color:i%2?0x2e7040:0x3b8250,side:THREE.DoubleSide,roughness:.76}));
+    leaf.position.set(x+Math.cos(a)*3.3,10.8,z+Math.sin(a)*3.3);leaf.rotation.z=-Math.PI*.38+Math.cos(a)*.12;leaf.rotation.y=a;leaf.rotation.x=Math.sin(a)*.22;leaf.castShadow=true;scene.add(leaf);
+   }
+  }
+  for(let i=-400;i<=400;i+=100){palm(i,-48+(i%200===0?0:7));palm(i,52+(i%200===0?5:-4))}
+  // articulated character — human proportions, clothing, and gait
+  const player=new THREE.Group();
+  const skin=new THREE.MeshStandardMaterial({color:0xb97a52,roughness:.62});
+  const shirt=new THREE.MeshStandardMaterial({color:0x1d9aaa,roughness:.48,metalness:.04});
+  const pants=new THREE.MeshStandardMaterial({color:0x243746,roughness:.72});
+  const shoe=new THREE.MeshStandardMaterial({color:0x18191a,roughness:.5});
+  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(1.05,2.15,8,12),shirt);torso.position.y=5.15;torso.scale.set(.9,1,.55);torso.castShadow=true;player.add(torso);
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.38,.42,.65,10),skin);neck.position.y=7.05;neck.castShadow=true;player.add(neck);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.82,24,18),skin);head.position.y=7.85;head.scale.set(.82,1.08,.78);head.castShadow=true;player.add(head);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.84,20,10,0,Math.PI*2,0,Math.PI*.47),new THREE.MeshStandardMaterial({color:0x241713,roughness:.92}));hair.position.y=8.28;hair.scale.set(.84,1,.8);hair.castShadow=true;player.add(hair);
+  const playerLimbs=[];
+  function limb(x,y,z,r,len,mat){const g=new THREE.Group();const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,len,5,8),mat);m.position.y=-len*.5-r;m.castShadow=true;g.add(m);g.position.set(x,y,z);player.add(g);return g}
+  const leftArm=limb(-1.45,6.12,0,.22,2.1,skin),rightArm=limb(1.45,6.12,0,.22,2.1,shirt);leftArm.rotation.z=-.12;rightArm.rotation.z=.12;
+  const leftLeg=limb(-.58,3.15,0,.32,2.75,pants),rightLeg=limb(.58,3.15,0,.32,2.75,pants);
+  playerLimbs.push(leftArm,rightArm,leftLeg,rightLeg);
+  for(const leg of [leftLeg,rightLeg]){const foot=new THREE.Mesh(new THREE.BoxGeometry(.72,.42,1.35),shoe);foot.position.set(0,-3.05,.28);foot.castShadow=true;leg.add(foot)}
+  player.userData.limbs={leftArm,rightArm,leftLeg,rightLeg};player.position.set(0,0,20);scene.add(player);
   // car
   const car=new THREE.Group(); const cMat=new THREE.MeshPhysicalMaterial({color:0xd52f35,metalness:.65,roughness:.22,clearcoat:1,clearcoatRoughness:.12});
   const lower=box(6.8,1.7,13,0,2.1,0,cMat);car.remove(lower);car.add(lower);lower.position.set(0,2.1,0);
-  const cabin=box(5.7,2,6.5,0,4.2,-.5,new THREE.MeshPhysicalMaterial({color:0x1d2630,metalness:.8,roughness:.15,clearcoat:.7}));car.remove(cabin);car.add(cabin);cabin.position.set(0,4.2,-.5);
+  const hood=new THREE.Mesh(new THREE.BoxGeometry(6.5,.48,4.2),cMat);hood.position.set(0,3.15,-4.25);hood.rotation.x=-.08;hood.castShadow=true;car.add(hood);
+  const cabin=new THREE.Mesh(new THREE.BoxGeometry(5.7,2,6.5),new THREE.MeshPhysicalMaterial({color:0x18232b,metalness:.9,roughness:.12,clearcoat:1,clearcoatRoughness:.08,transparent:true,opacity:.92}));cabin.position.set(0,4.2,-.5);cabin.castShadow=true;car.add(cabin);
+  const spoiler=new THREE.Mesh(new THREE.BoxGeometry(6.4,.16,.9),new THREE.MeshStandardMaterial({color:0x17191c,metalness:.7,roughness:.28}));spoiler.position.set(0,3.5,5.8);car.add(spoiler);
   const wheelMat=new THREE.MeshStandardMaterial({color:0x090909,roughness:.65});const wheels=[];for(const x of [-3.55,3.55])for(const z of [-4,4]){const w=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.25,.9,16),wheelMat);w.rotation.z=Math.PI/2;w.position.set(x,1.25,z);w.castShadow=true;car.add(w);wheels.push(w)}
   car.position.set(0,0,32);scene.add(car);let inCar=false;
   // traffic
@@ -56,7 +81,7 @@ function App(){
   function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;clock+=dt;
    if(keys.w||keys.arrowup)speed+=22*dt;if(keys.s||keys.arrowdown)speed-=28*dt;if(!keys.w&&!keys.s&&!keys.arrowup&&!keys.arrowdown)speed*=Math.pow(.96,dt*60);speed=THREE.MathUtils.clamp(speed,-14,32);if(keys.a||keys.arrowleft)angle+=dt*(inCar?1.7:.9)*(speed>=0?1:-1);if(keys.d||keys.arrowright)angle-=dt*(inCar?1.7:.9)*(speed>=0?1:-1);
    const dx=-Math.sin(angle)*speed*dt,dz=-Math.cos(angle)*speed*dt;
-   if(inCar){car.rotation.y=angle;car.position.x+=dx;car.position.z+=dz;car.position.x=THREE.MathUtils.clamp(car.position.x,-680,680);car.position.z=THREE.MathUtils.clamp(car.position.z,-680,680);for(const w of wheels)w.rotation.x-=speed*dt*1.2}else{player.rotation.y=angle;player.position.x+=dx;player.position.z+=dz;player.position.x=THREE.MathUtils.clamp(player.position.x,-680,680);player.position.z=THREE.MathUtils.clamp(player.position.z,-680,680);player.position.y=Math.abs(Math.sin(clock*speed*.08))*0.25}
+   if(inCar){car.rotation.y=angle;car.position.x+=dx;car.position.z+=dz;car.position.x=THREE.MathUtils.clamp(car.position.x,-680,680);car.position.z=THREE.MathUtils.clamp(car.position.z,-680,680);for(const w of wheels)w.rotation.x-=speed*dt*1.2}else{player.rotation.y=angle;player.position.x+=dx;player.position.z+=dz;player.position.x=THREE.MathUtils.clamp(player.position.x,-680,680);player.position.z=THREE.MathUtils.clamp(player.position.z,-680,680);const gait=clock*Math.abs(speed)*.38;const moving=Math.abs(speed)>.8;player.position.y=Math.abs(Math.sin(gait))* (moving?.14:0);const limbs=player.userData.limbs;if(limbs){limbs.leftLeg.rotation.x=moving?Math.sin(gait)*.55:0;limbs.rightLeg.rotation.x=moving?Math.sin(gait+Math.PI)*.55:0;limbs.leftArm.rotation.x=moving?Math.sin(gait+Math.PI)*.38:0;limbs.rightArm.rotation.x=moving?Math.sin(gait)*.38:0}}
    const actor=inCar?car:player;
    marker.rotation.y+=dt;marker.position.y=2+Math.sin(clock*2)*.5;
    if(actor.position.distanceTo(marker.position)<12){money+=500;mission='Mission complete — $500';marker.position.set((Math.random()-.5)*900,2,(Math.random()-.5)*900);wanted=Math.max(wanted,1)}
