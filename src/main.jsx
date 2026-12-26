@@ -7,11 +7,11 @@ function App(){
  const host=useRef(null), [hud,setHud]=useState({speed:0,health:100,wanted:0,money:250,mission:'Find the blue marker'});
  useEffect(()=>{
   const el=host.current;
-  const scene=new THREE.Scene(); scene.background=new THREE.Color(0x70b9dc); scene.fog=new THREE.FogExp2(0x82bdd5,.00115);
-  const camera=new THREE.PerspectiveCamera(58,el.clientWidth/el.clientHeight,.1,1800);
-  const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'}); renderer.setSize(el.clientWidth,el.clientHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=.95; el.appendChild(renderer.domElement);
-  const hemi=new THREE.HemisphereLight(0xddeeff,0x506846,2.1);scene.add(hemi);
-  const sun=new THREE.DirectionalLight(0xffe7bd,3.2);sun.position.set(-180,260,120);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-260;sun.shadow.camera.right=260;sun.shadow.camera.top=260;sun.shadow.camera.bottom=-260;scene.add(sun);
+  const scene=new THREE.Scene(); scene.background=new THREE.Color(0x79aeca); scene.fog=new THREE.FogExp2(0x91bdd0,.00075);
+  const camera=new THREE.PerspectiveCamera(54,el.clientWidth/el.clientHeight,.1,1800);
+  const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'}); renderer.setSize(el.clientWidth,el.clientHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMappingExposure=1.08; el.appendChild(renderer.domElement);
+  const hemi=new THREE.HemisphereLight(0xe6f4ff,0x41543a,2.35);scene.add(hemi);
+  const sun=new THREE.DirectionalLight(0xffe2ae,4.1);sun.position.set(-180,260,120);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.camera.left=-260;sun.shadow.camera.right=260;sun.shadow.camera.top=260;sun.shadow.camera.bottom=-260;scene.add(sun);
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),new THREE.MeshStandardMaterial({color:0x6a8060,roughness:.9}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
   const roadMat=new THREE.MeshStandardMaterial({color:0x293036,roughness:.78,metalness:.05});
   const buildings=[],cars=[],peds=[],police=[],bullets=[];
