@@ -46,7 +46,7 @@ function App(){
   // lights
   const lampMat=new THREE.MeshStandardMaterial({color:0xeef5d1,emissive:0xfff1aa,emissiveIntensity:2});for(let i=-500;i<=500;i+=100){for(const z of [-55,55]){let pole=box(.35,14,.35,i,7,z,new THREE.MeshStandardMaterial({color:0x2b2b28,metalness:.7,roughness:.35}));let bulb=new THREE.Mesh(new THREE.SphereGeometry(.8,8,6),lampMat);bulb.position.set(i,14,z);scene.add(bulb)}}
   const keys={};let pointer=false,px=0,py=0, speed=0, angle=0, wanted=0, health=100, money=250, mission='Find the blue marker';
-  const keyDown=e=>{keys[e.key.toLowerCase()]=true;if(e.key==='e'||e.key==='E')inCar=!inCar;if(e.key===' '){e.preventDefault();shoot()}};const keyUp=e=>{keys[e.key.toLower] = false};
+  const keyDown=e=>{keys[e.key.toLowerCase()]=true;if(e.key==='e'||e.key==='E')inCar=!inCar;if(e.key===' '){e.preventDefault();shoot()}};const keyUp=e=>{keys[e.key.toLowerCase()] = false};
   window.addEventListener('keydown',keyDown);window.addEventListener('keyup',keyUp);renderer.domElement.addEventListener('mousedown',e=>{pointer=true;px=e.clientX;py=e.clientY});window.addEventListener('mouseup',()=>pointer=false);window.addEventListener('mousemove',e=>{if(pointer){angle-= (e.clientX-px)*.002;px=e.clientX;py=e.clientY}});
   // mobile
   const touchMove=dir=>{keys[dir]=true};const touchStop=dir=>{keys[dir]=false};
